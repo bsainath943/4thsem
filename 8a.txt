@@ -1,0 +1,50 @@
+#include <stdio.h>
+#include <pthread.h>
+
+int n;
+
+void *sumThread(void *arg)
+{
+    int sum = 0;
+
+    for(int i = 1; i <= n; i++)
+    {
+        sum += i;
+    }
+
+    printf("Sum of first %d natural numbers = %d\n", n, sum);
+
+    pthread_exit(NULL);
+}
+
+void *factThread(void *arg)
+{
+    long long fact = 1;
+
+    for(int i = 1; i <= n; i++)
+    {
+        fact *= i;
+    }
+
+    printf("Factorial of %d = %lld\n", n, fact);
+
+    pthread_exit(NULL);
+}
+
+int main()
+{
+    pthread_t t1, t2;
+
+    printf("Enter n: ");
+    scanf("%d", &n);
+
+    pthread_create(&t1, NULL, sumThread, NULL);
+    pthread_create(&t2, NULL, factThread, NULL);
+
+    pthread_join(t1, NULL);
+    pthread_join(t2, NULL);
+
+    printf("Main Thread Finished\n");
+
+    return 0;
+}

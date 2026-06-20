@@ -1,0 +1,95 @@
+#include <stdio.h>
+
+int main()
+{
+    int n,tq;
+
+    printf("Enter number of processes: ");
+    scanf("%d",&n);
+
+    int at[20],bt[20],rt[20];
+    int ct[20],wt[20],tat[20];
+
+    for(int i=0;i<n;i++)
+    {
+        printf("AT BT : ");
+        scanf("%d%d",&at[i],&bt[i]);
+
+        rt[i]=bt[i];
+    }
+
+    printf("Enter Time Quantum: ");
+    scanf("%d",&tq);
+
+    int time=0;
+    int completed=0;
+
+    printf("\nGantt Chart\n");
+
+    while(completed<n)
+    {
+        int found=0;
+
+        for(int i=0;i<n;i++)
+        {
+            if(at[i]<=time && rt[i]>0)
+            {
+                found=1;
+
+                if(rt[i]>tq)
+                {
+                    printf("| P%d(%d) %d ",
+                           i+1,tq,time+tq);
+
+                    time+=tq;
+                    rt[i]-=tq;
+                }
+                else
+                {
+                    printf("| P%d(%d) %d ",
+                           i+1,rt[i],time+rt[i]);
+
+                    time+=rt[i];
+                    rt[i]=0;
+
+                    completed++;
+
+                    ct[i]=time;
+                    tat[i]=ct[i]-at[i];
+                    wt[i]=tat[i]-bt[i];
+                }
+            }
+        }
+
+        if(found==0)
+            time++;
+    }
+
+    printf("|\n");
+
+    float avgwt=0,avgtat=0;
+
+    printf("\nPID\tAT\tBT\tCT\tTAT\tWT\n");
+
+    for(int i=0;i<n;i++)
+    {
+        printf("%d\t%d\t%d\t%d\t%d\t%d\n",
+               i+1,
+               at[i],
+               bt[i],
+               ct[i],
+               tat[i],
+               wt[i]);
+
+        avgwt+=wt[i];
+        avgtat+=tat[i];
+    }
+
+    printf("\nAverage TAT = %.2f\n",
+           avgtat/n);
+
+    printf("Average WT = %.2f\n",
+           avgwt/n);
+
+    return 0;
+}

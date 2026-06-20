@@ -1,0 +1,157 @@
+#include <stdio.h>
+
+struct Process
+{
+    int pid;
+    int at;
+    int bt;
+    int rt;
+    int ct;
+    int wt;
+    int tat;
+    int res;
+    int started;
+};
+
+int main()
+{
+    int n, i;
+    int time = 0;
+    int completed = 0;
+
+    struct Process p[20];
+
+    printf("Enter number of processes: ");
+    scanf("%d", &n);
+
+    for(i = 0; i < n; i++)
+    {
+        printf("\nProcess %d\n", i + 1);
+
+        printf("PID: ");
+        scanf("%d", &p[i].pid);
+
+        printf("Arrival Time: ");
+        scanf("%d", &p[i].at);
+
+        printf("Burst Time: ");
+        scanf("%d", &p[i].bt);
+
+        p[i].rt = p[i].bt;
+        p[i].started = 0;
+    }
+
+    int gantt[200];
+    int gtime[200];
+    int k = 0;
+
+    while(completed < n)
+    {
+        int shortest = -1;
+        int minrt = 9999;
+
+        for(i = 0; i < n; i++)
+        {
+            if(p[i].at <= time &&
+               p[i].rt > 0 &&
+               p[i].rt < minrt)
+            {
+                minrt = p[i].rt;
+                shortest = i;
+            }
+        }
+
+        if(shortest == -1)
+        {
+            gantt[k] = -1;
+            gtime[k] = time;
+            k++;
+
+            time++;
+            continue;
+        }
+
+        if(p[shortest].started == 0)
+        {
+            p[shortest].res =
+                time - p[shortest].at;
+
+            p[shortest].started = 1;
+        }
+
+        gantt[k] = p[shortest].pid;
+        gtime[k] = time;
+        k++;
+
+        p[shortest].rt--;
+        time++;
+
+        if(p[shortest].rt == 0)
+        {
+            completed++;
+
+            p[shortest].ct = time;
+
+            p[shortest].tat =
+                p[shortest].ct -
+                p[shortest].at;
+
+            p[shortest].wt =
+                p[shortest].tat -
+                p[shortest].bt;
+        }
+    }
+
+    float avgwt = 0;
+    float avgtat = 0;
+    float avgrt = 0;
+
+    printf("\nPID\tAT\tBT\tWT\tRT\tTAT\n");
+
+    for(i = 0; i < n; i++)
+    {
+        printf("%d\t%d\t%d\t%d\t%d\t%d\n",
+               p[i].pid,
+               p[i].at,
+               p[i].bt,
+               p[i].wt,
+               p[i].res,
+               p[i].tat);
+
+        avgwt += p[i].wt;
+        avgrt += p[i].res;
+        avgtat += p[i].tat;
+    }
+
+    printf("\nAverage Waiting Time = %.2f\n",
+           avgwt/n);
+
+    printf("Average Response Time = %.2f\n",
+           avgrt/n);
+
+    printf("Average Turnaround Time = %.2f\n",
+           avgtat/n);
+
+    printf("\nGANTT CHART\n\n");
+
+    printf("|");
+
+    for(i = 0; i < k; i++)
+    {
+        if(gantt[i] == -1)
+            printf(" IDLE |");
+        else
+            printf(" P%d |", gantt[i]);
+    }
+
+    printf("\n");
+
+    for(i = 0; i < k; i++)
+    {
+        printf("%d\t", gtime[i]);
+    }
+
+    printf("%d\n", time);
+
+    return 0;
+}
